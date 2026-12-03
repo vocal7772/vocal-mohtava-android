@@ -28,10 +28,7 @@ jobs:
           gradle-version: '8.9'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Accept Android SDK licenses
-        run: yes | sdkmanager --licenses
+        uses: android-actions/setup-android@v4
 
       - name: Install Android SDK packages
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
@@ -41,11 +38,11 @@ jobs:
           unzip -q Vocal_mohtava_Android_Starter_v0.2.zip -d source
           test -f source/VocalMohtava/app/build.gradle.kts
 
-      - name: Build debug APK
+      - name: Build APK
         working-directory: source/VocalMohtava
         run: gradle --no-daemon assembleDebug
 
-      - name: Upload APK artifact
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Vocal-mohtava-debug-apk
