@@ -1,1 +1,48 @@
 
+
+name: Build Vocal mohtava APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'Vocal_mohtava_Android_Starter_v0.2.zip'
+      - '.github/workflows/build-apk.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Unpack Android project
+        run: |
+          unzip -q Vocal_mohtava_Android_Starter_v0.2.zip -d source
+          test -f source/VocalMohtava/app/build.gradle.kts
+
+      - name: Build debug APK
+        working-directory: source/VocalMohtava
+        run: gradle --no-daemon assembleDebug
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Vocal-mohtava-debug-apk
+          path: source/VocalMohtava/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
